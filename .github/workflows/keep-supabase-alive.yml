@@ -1,5 +1,8 @@
 name: Keep Supabase alive
 
+# Roept /api/keep-alive aan, dat met de service-client echte lees-query's op de
+# database doet. Faalt bij elke HTTP-status anders dan 200. De schedule blijft
+# als reserve naast een eventuele externe planner; handmatig starten kan ook.
 on:
   schedule:
     - cron: "0 6 * * *"
@@ -9,9 +12,24 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Query exercises table
+      - name: Call keep-alive endpoint
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          curl -sS -w "\nHTTP status: %{http_code}\n" "$SUPABASE_URL/rest/v1/exercises?select=nummer&limit=1" -H "apikey: $SUPABASE_PUBLISHABLE_KEY"
+          set -euo pipefail
+
+          response_file="response.json"
+          http_status=$(curl -sS -w "%{http_code}" -o "$response_file" -X POST "https://bloodpressure.vandersteen.be/api/keep-alive" -H "Authorization: Bearer $CRON_SECRET")
+
+          echo "HTTP status: $http_status"
+          echo "Response body:"
+          cat "$response_file"
+          echo
+          rm -f "$response_file"
+
+          if [ "$http_status" != "200" ]; then
+            echo "FOUT: HTTP-status was $http_status in plaats van 200." >&2
+            exit 1
+          fi
+
+          echo "OK: database bereikt."
