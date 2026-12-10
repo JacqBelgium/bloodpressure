@@ -4,6 +4,7 @@ import { FileText } from "lucide-react";
 import { RegisterForm } from "@/components/RegisterForm";
 import { createClient } from "@/lib/supabase/server";
 import { detectLangFromAcceptHeader, parseLang, type Lang } from "@/lib/lang";
+import { DISCLAIMER_ANCHOR } from "@/lib/legal";
 import { formatWeekRange, getIsoWeekNumber, getIsoWeekRange } from "@/lib/date";
 import { SessionPlayer } from "@/components/SessionPlayer";
 import type { SessionAudioFragment, SessionExercise, SessionVoice } from "@/lib/session-plan";
@@ -66,7 +67,7 @@ const copy: Record<Lang, Record<string, string>> = {
     exerciseLoadError:
       "Er ging iets mis bij het laden van de oefening, probeer het later opnieuw.",
     medicalDisclaimer:
-      "Ervaart u problemen of pijn tijdens het uitvoeren van een oefening? Raadpleeg dan uw arts. Wij zijn niet aansprakelijk voor enige schade voortvloeiend uit het gebruik van deze oefeningen.",
+      "Voer deze isometrische oefening uit op eigen risico, blijf rustig doorademen en raadpleeg bij klachten of hoge bloeddruk eerst een arts. Lees onze volledige",
   },
   en: {
     payoff:
@@ -100,7 +101,7 @@ const copy: Record<Lang, Record<string, string>> = {
     exerciseLoadError:
       "Something went wrong loading the exercise, please try again later.",
     medicalDisclaimer:
-      "If you experience problems or pain while performing an exercise, please consult your doctor. We are not liable for any damages resulting from the use of these exercises.",
+      "Perform this isometric exercise at your own risk, keep breathing calmly, and consult a doctor first if you have any complaints or high blood pressure. Read our full",
   },
 };
 
@@ -548,7 +549,17 @@ export default async function Home({
         )}
 
         <p className="mt-8 text-sm leading-relaxed text-slate-500">
-          {t.medicalDisclaimer}
+          {t.medicalDisclaimer}{" "}
+          {/* New tab, so that a running audio session is not interrupted. */}
+          <a
+            href={`/terms?lang=${lang}#${DISCLAIMER_ANCHOR}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-teal-700"
+          >
+            disclaimer
+          </a>
+          .
         </p>
       </div>
     </main>

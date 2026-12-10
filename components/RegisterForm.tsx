@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { registerUser } from "@/app/register/actions";
 import { createClient } from "@/lib/supabase/client";
 import type { Lang } from "@/lib/lang";
@@ -29,6 +29,13 @@ const copy: Record<Lang, Record<string, string>> = {
     submit: "Aanmelden",
     submitting: "Bezig...",
     error: "Er ging iets mis. Probeer het opnieuw.",
+    consentBefore: "Ik heb de",
+    consentPrivacy: "privacyverklaring",
+    consentAnd: "en de",
+    consentTerms: "algemene voorwaarden",
+    consentAfter: "gelezen en ga ermee akkoord",
+    consentRequired:
+      "Ga eerst akkoord met de privacyverklaring en de algemene voorwaarden.",
     info: "We sturen je een inloglink per e-mail. Een wachtwoord heb je niet nodig.",
     successHeading: "Bijna klaar",
     successBody:
@@ -51,6 +58,13 @@ const copy: Record<Lang, Record<string, string>> = {
     submit: "Register",
     submitting: "Please wait...",
     error: "Something went wrong. Please try again.",
+    consentBefore: "I have read and agree to the",
+    consentPrivacy: "Privacy Policy",
+    consentAnd: "and the",
+    consentTerms: "Terms of Service",
+    consentAfter: "",
+    consentRequired:
+      "Please agree to the Privacy Policy and the Terms of Service first.",
     info: "We'll send you a login link by email. No password needed.",
     successHeading: "Almost there",
     successBody:
@@ -64,11 +78,13 @@ export function RegisterForm({ initialLang = null }: { initialLang?: Lang | null
   const [stemVoorkeur, setStemVoorkeur] = useState<StemVoorkeur>("vrouw");
   const [voornaam, setVoornaam] = useState("");
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [sessionDetected, setSessionDetected] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     // navigator.language is only available client-side; reading it here
@@ -108,6 +124,16 @@ export function RegisterForm({ initialLang = null }: { initialLang?: Lang | null
 
   const t = copy[lang];
 
+  function chooseLang(next: Lang) {
+    setLang(next);
+    // On /register the form is the page: keep ?lang= in step so the footer follows.
+    if (pathname === "/register") {
+      const params = new URLSearchParams(window.location.search);
+      params.set("lang", next);
+      window.history.replaceState(null, "", `${pathname}?${params}`);
+    }
+  }
+
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -117,10 +143,11 @@ export function RegisterForm({ initialLang = null }: { initialLang?: Lang | null
         email,
         taalVoorkeur: lang,
         stemVoorkeur,
+        consent,
       });
       if (result.status === "error") {
         console.error("[RegisterForm] registerUser returned an error:", result.message);
-        setError(t.error);
+        setError(result.message === "consent_required" ? t.consentRequired : t.error);
         return;
       }
       setSubmitted(true);
@@ -188,7 +215,7 @@ export function RegisterForm({ initialLang = null }: { initialLang?: Lang | null
           <div className="mt-2 flex gap-3">
             <button
               type="button"
-              onClick={() => setLang("nl")}
+              onClick={() => chooseLang("nl")}
               aria-pressed={lang === "nl"}
               className={`flex-1 rounded-xl border px-4 py-3 text-lg font-medium transition-colors ${
                 lang === "nl"
@@ -200,7 +227,7 @@ export function RegisterForm({ initialLang = null }: { initialLang?: Lang | null
             </button>
             <button
               type="button"
-              onClick={() => setLang("en")}
+              onClick={() => chooseLang("en")}
               aria-pressed={lang === "en"}
               className={`flex-1 rounded-xl border px-4 py-3 text-lg font-medium transition-colors ${
                 lang === "en"
@@ -241,6 +268,38 @@ export function RegisterForm({ initialLang = null }: { initialLang?: Lang | null
               {t.maleVoice}
             </button>
           </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <input
+            id="consent"
+            type="checkbox"
+            required
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-1 h-5 w-5 shrink-0 accent-teal-600"
+          />
+          <label htmlFor="consent" className="text-base text-slate-700">
+            {t.consentBefore}{" "}
+            <a
+              href={`/privacy?lang=${lang}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-teal-700 underline hover:text-teal-800"
+            >
+              {t.consentPrivacy}
+            </a>{" "}
+            {t.consentAnd}{" "}
+            <a
+              href={`/terms?lang=${lang}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-teal-700 underline hover:text-teal-800"
+            >
+              {t.consentTerms}
+            </a>
+            {t.consentAfter && ` ${t.consentAfter}`}
+          </label>
         </div>
 
         <p className="text-base text-slate-500">{t.info}</p>

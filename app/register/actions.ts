@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,6 +10,8 @@ export type RegisterInput = {
   email: string;
   taalVoorkeur: "nl" | "en";
   stemVoorkeur: "vrouw" | "man";
+  /** Agreed to the Privacy Policy and the Terms of Service. */
+  consent: boolean;
 };
 
 export type RegisterResult = { status: "ok" } | { status: "error"; message: string };
@@ -19,6 +22,11 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
 
   if (!voornaam || !email) {
     return { status: "error", message: "missing_fields" };
+  }
+
+  // The checkbox is required in the browser too, but that check can be bypassed.
+  if (input.consent !== true) {
+    return { status: "error", message: "consent_required" };
   }
 
   // Uses the secret key so the row can be written before the user has
@@ -36,6 +44,8 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
         voornaam,
         taal_voorkeur: input.taalVoorkeur,
         stem_voorkeur: input.stemVoorkeur,
+        consent_at: new Date().toISOString(),
+        consent_version: LEGAL_VERSION,
       },
       { onConflict: "email" },
     )
