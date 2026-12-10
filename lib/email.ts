@@ -75,7 +75,7 @@ export async function sendEmail({ to, subject, htmlBody, replyTo, headers }: Sen
     const reason = await describeSendMailError(err);
     console.error("[sendEmail] ZeptoMail send failed:", {
       to: maskEmail(to.email),
-      subject,
+      subject: maskEmailsInText(subject),
       reason: maskEmailsInText(reason),
     });
     throw new Error(reason);

@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { escapeHtml } from "@/lib/html";
 import type { Lang } from "@/lib/lang";
+import { safeErrorInfo } from "@/lib/mask-email";
 
 const NOT_FOUND_MARKER = "NIET_GEVONDEN";
 
@@ -79,12 +80,7 @@ export async function POST(request: NextRequest) {
     .select("question_nl, answer_nl, question_en, answer_en");
 
   if (faqError) {
-    console.error("[support] Failed to fetch support_faq:", {
-      message: faqError.message,
-      details: faqError.details,
-      hint: faqError.hint,
-      code: faqError.code,
-    });
+    console.error("[support] Failed to fetch support_faq:", safeErrorInfo(faqError));
     return NextResponse.json({ status: "error", message: faqError.message }, { status: 500 });
   }
 
@@ -112,7 +108,7 @@ export async function POST(request: NextRequest) {
     );
     answerText = textBlock?.text.trim() ?? "";
   } catch (err) {
-    console.error("[support] Anthropic API call failed:", err);
+    console.error("[support] Anthropic API call failed:", safeErrorInfo(err));
     return NextResponse.json(
       { status: "error", message: "Failed to get a response from the support assistant" },
       { status: 500 },
@@ -142,7 +138,7 @@ export async function POST(request: NextRequest) {
           replyTo: userEmail ? { email: userEmail, name: userEmail } : undefined,
         });
       } catch (err) {
-        console.error("[support] Failed to email admin about escalated question:", err);
+        console.error("[support] Failed to email admin about escalated question:", safeErrorInfo(err));
       }
     }
   }
@@ -157,12 +153,7 @@ export async function POST(request: NextRequest) {
   });
 
   if (logError) {
-    console.error("[support] Failed to write to support_log:", {
-      message: logError.message,
-      details: logError.details,
-      hint: logError.hint,
-      code: logError.code,
-    });
+    console.error("[support] Failed to write to support_log:", safeErrorInfo(logError));
   }
 
   if (escalated) {

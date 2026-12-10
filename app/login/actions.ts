@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { safeErrorInfo } from "@/lib/mask-email";
 
 export type LoginResult =
   | { status: "ok" }
@@ -27,12 +28,7 @@ export async function loginUser(input: { email: string }): Promise<LoginResult> 
     .maybeSingle();
 
   if (lookupError) {
-    console.error("[login] Supabase lookup on 'users' failed:", {
-      message: lookupError.message,
-      details: lookupError.details,
-      hint: lookupError.hint,
-      code: lookupError.code,
-    });
+    console.error("[login] Supabase lookup on 'users' failed:", safeErrorInfo(lookupError));
     return { status: "error", message: lookupError.message };
   }
 
@@ -55,11 +51,7 @@ export async function loginUser(input: { email: string }): Promise<LoginResult> 
   });
 
   if (authError) {
-    console.error("[login] Supabase signInWithOtp failed:", {
-      message: authError.message,
-      status: authError.status,
-      name: authError.name,
-    });
+    console.error("[login] Supabase signInWithOtp failed:", safeErrorInfo(authError));
     return { status: "error", message: authError.message };
   }
 

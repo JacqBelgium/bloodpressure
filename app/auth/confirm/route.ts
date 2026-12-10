@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { parseLang } from "@/lib/lang";
+import { safeErrorInfo } from "@/lib/mask-email";
 
 // Landing route for token-hash sign-in links, used by:
 // - the weekly email, which carries the hashed token from
@@ -37,9 +38,7 @@ export async function GET(request: NextRequest) {
 
     console.error("[auth/confirm] verifyOtp failed:", {
       type,
-      message: error.message,
-      status: error.status,
-      name: error.name,
+      ...safeErrorInfo(error),
     });
   }
 

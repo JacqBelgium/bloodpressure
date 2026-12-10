@@ -3,10 +3,11 @@ import { headers } from "next/headers";
 import { signOutAction } from "@/app/actions";
 import { createClient } from "@/lib/supabase/server";
 import { detectLangFromAcceptHeader, type Lang } from "@/lib/lang";
+import { safeErrorInfo } from "@/lib/mask-email";
 
-const copy: Record<Lang, { login: string; register: string; logout: string }> = {
-  nl: { login: "Inloggen", register: "Registreren", logout: "Uitloggen" },
-  en: { login: "Log in", register: "Register", logout: "Log out" },
+const copy: Record<Lang, { login: string; register: string; logout: string; account: string }> = {
+  nl: { login: "Inloggen", register: "Registreren", logout: "Uitloggen", account: "Mijn account" },
+  en: { login: "Log in", register: "Register", logout: "Log out", account: "My account" },
 };
 
 export async function AppHeader() {
@@ -15,26 +16,19 @@ export async function AppHeader() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  let voornaam: string | null = null;
   let lang: Lang = "nl";
 
   if (user) {
     const { data: profile, error: profileError } = await supabase
       .from("users")
-      .select("voornaam, taal_voorkeur")
+      .select("taal_voorkeur")
       .eq("email", user.email)
       .maybeSingle();
 
     if (profileError) {
-      console.error("[AppHeader] Supabase profile lookup on 'users' failed:", {
-        message: profileError.message,
-        details: profileError.details,
-        hint: profileError.hint,
-        code: profileError.code,
-      });
+      console.error("[AppHeader] Supabase profile lookup on 'users' failed:", safeErrorInfo(profileError));
     }
 
-    voornaam = profile?.voornaam ?? null;
     lang = profile?.taal_voorkeur === "en" ? "en" : "nl";
   } else {
     const headersList = await headers();
@@ -72,7 +66,7 @@ export async function AppHeader() {
               href="/account"
               className="text-base font-medium text-slate-700 hover:text-teal-700 hover:underline"
             >
-              {voornaam ?? user.email}
+              {t.account}
             </Link>
             <form action={signOutAction}>
               <button

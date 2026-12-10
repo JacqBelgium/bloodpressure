@@ -1,6 +1,6 @@
 # Privacyverklaring – StaticIso
 
-*Laatst bijgewerkt: 9 december 2026*
+*Laatst bijgewerkt: 10 december 2026*
 
 **StaticIso** (handelsnaam van **AIfitness B.V.**) respecteert de privacy van alle bezoekers van **www.staticiso.eu** en gebruikers van onze applicatie, en draagt er zorg voor dat jouw persoonsgegevens vertrouwelijk worden behandeld conform de Algemene Verordening Gegevensbescherming (AVG).
 
@@ -43,6 +43,7 @@ StaticIso maakt **uitsluitend gebruik van strikt noodzakelijke (functionele en b
 ## 6. Bewaartermijnen
 * **Account-, voorkeurs- en akkoordgegevens en het verzendlog:** zolang je account bij StaticIso actief is. Wanneer je verzoekt om je account te verwijderen, wissen wij je persoonsgegevens binnen uiterlijk 30 dagen.
 * **Vragen aan de AI-helpdesk en de antwoorden:** maximaal 90 dagen.
+* **Vragen die aan ons worden doorgestuurd:** als de AI-helpdesk je vraag aan ons doorstuurt om persoonlijk te antwoorden, bewaren wij die in onze mailbox totdat de vraag is afgehandeld. Wil je dat wij die e-mails ook wissen, stuur dan een e-mail naar **info@staticiso.eu**.
 * **Technische beveiligings- en e-maillogs:** doorgaans tussen de 30 en 90 dagen.
 
 ## 7. Beveiliging en jouw rechten

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { LEGAL_VERSION } from "@/lib/legal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { safeErrorInfo } from "@/lib/mask-email";
 
 export type RegisterInput = {
   voornaam: string;
@@ -36,7 +37,7 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
   }
 
   const admin = createAdminClient();
-  const { data: dbData, error: dbError } = await admin
+  const { error: dbError } = await admin
     .from("users")
     .upsert(
       {
@@ -48,20 +49,12 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
         consent_version: LEGAL_VERSION,
       },
       { onConflict: "email" },
-    )
-    .select();
+    );
 
   if (dbError) {
-    console.error("[register] Supabase upsert into 'users' failed:", {
-      message: dbError.message,
-      details: dbError.details,
-      hint: dbError.hint,
-      code: dbError.code,
-    });
+    console.error("[register] Supabase upsert into 'users' failed:", safeErrorInfo(dbError));
     return { status: "error", message: dbError.message };
   }
-
-  console.error("[register] Supabase upsert succeeded, row(s):", dbData);
 
   // Origin header covers both localhost and production automatically;
   // x-forwarded-proto/host is the fallback for requests where it's absent.
@@ -80,11 +73,7 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
   });
 
   if (authError) {
-    console.error("[register] Supabase signInWithOtp failed:", {
-      message: authError.message,
-      status: authError.status,
-      name: authError.name,
-    });
+    console.error("[register] Supabase signInWithOtp failed:", safeErrorInfo(authError));
     return { status: "error", message: authError.message };
   }
 

@@ -8,6 +8,7 @@ import { DISCLAIMER_ANCHOR } from "@/lib/legal";
 import { formatWeekRange, getIsoWeekNumber, getIsoWeekRange } from "@/lib/date";
 import { SessionPlayer } from "@/components/SessionPlayer";
 import type { SessionAudioFragment, SessionExercise, SessionVoice } from "@/lib/session-plan";
+import { safeErrorInfo } from "@/lib/mask-email";
 
 type Exercise = {
   id: string;
@@ -257,12 +258,7 @@ export default async function Home({
     .maybeSingle();
 
   if (profileError) {
-    console.error("[home] Supabase profile lookup on 'users' failed:", {
-      message: profileError.message,
-      details: profileError.details,
-      hint: profileError.hint,
-      code: profileError.code,
-    });
+    console.error("[home] Supabase profile lookup on 'users' failed:", safeErrorInfo(profileError));
   }
 
   const lang: Lang = profile?.taal_voorkeur === "en" ? "en" : "nl";

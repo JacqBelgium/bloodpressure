@@ -2,6 +2,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyUnsubscribeParams } from "@/lib/unsubscribe";
+import { safeErrorInfo } from "@/lib/mask-email";
 
 export type UnsubscribeState = "confirm" | "unsubscribed" | "resubscribed" | "invalid" | "error";
 
@@ -26,12 +27,7 @@ export async function setMailPreference(
     .select("email");
 
   if (error) {
-    console.error("[afmelden] Supabase update on 'users' failed:", {
-      message: error.message,
-      details: error.details,
-      hint: error.hint,
-      code: error.code,
-    });
+    console.error("[afmelden] Supabase update on 'users' failed:", safeErrorInfo(error));
     return "error";
   }
 

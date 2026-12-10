@@ -1,6 +1,6 @@
 # Privacy Policy – StaticIso
 
-*Last updated: December 9, 2026*
+*Last updated: December 10, 2026*
 
 **StaticIso** (a trade name of **AIfitness B.V.**) respects the privacy of all visitors to **www.staticiso.eu** and users of our application, and ensures that your personal data is treated confidentially in accordance with the General Data Protection Regulation (GDPR).
 
@@ -43,6 +43,7 @@ StaticIso **exclusively uses strictly necessary (functional and security) cookie
 ## 6. Retention Periods
 * **Account, preference, and agreement data and the send log:** for as long as your StaticIso account remains active. If you request deletion of your account, we will erase your personal data within 30 days.
 * **Questions to the AI help desk and the answers:** for a maximum of 90 days.
+* **Questions forwarded to us:** if the AI help desk forwards your question to us so that we can answer it personally, we keep it in our mailbox until the question has been handled. If you want us to delete those emails as well, please send an email to **info@staticiso.eu**.
 * **Technical security and email logs:** typically 30 to 90 days.
 
 ## 7. Security and Your Rights

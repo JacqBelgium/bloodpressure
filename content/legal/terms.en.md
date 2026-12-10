@@ -1,6 +1,6 @@
 # Terms of Service – StaticIso
 
-*Last updated: December 9, 2026*
+*Last updated: December 10, 2026*
 
 ## 1. Who are we?
 These Terms of Service apply to the use of the website [www.staticiso.eu](https://www.staticiso.eu) and the **StaticIso** web application (hereinafter: **"StaticIso"** or **"we"**). StaticIso is a trade name of:
