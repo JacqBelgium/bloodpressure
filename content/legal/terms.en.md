@@ -5,7 +5,7 @@
 ## 1. Who are we?
 These Terms of Service apply to the use of the website [www.staticiso.eu](https://www.staticiso.eu) and the **StaticIso** web application (hereinafter: **"StaticIso"** or **"we"**). StaticIso is a trade name of:
 
-* **Company:** AIfitness B.V.
+* **Company:** AIfitness B.V. (trading under the name **StaticIso**)
 * **Address:** Rotterdamseweg 183c, 2629 HD Delft, The Netherlands
 * **Chamber of Commerce (KvK) number:** 82010013
 * **VAT number:** NL862303485B01

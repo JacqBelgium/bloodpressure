@@ -5,7 +5,7 @@
 ## 1. Wie zijn wij?
 Deze algemene voorwaarden zijn van toepassing op het gebruik van de website [www.staticiso.eu](https://www.staticiso.eu) en de webapplicatie **StaticIso** (hierna: **"StaticIso"** of **"wij"**). StaticIso is een handelsnaam van:
 
-* **Onderneming:** AIfitness B.V.
+* **Onderneming:** AIfitness B.V. (handelend onder de naam **StaticIso**)
 * **Adres:** Rotterdamseweg 183c, 2629 HD Delft, Nederland
 * **KvK-nummer:** 82010013
 * **Btw-nummer:** NL862303485B01
