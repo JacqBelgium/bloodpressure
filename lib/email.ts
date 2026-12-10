@@ -1,10 +1,13 @@
 import { SendMailClient } from "zeptomail";
+import { maskEmail, maskEmailsInText } from "@/lib/mask-email";
 
 export type SendEmailInput = {
   to: { email: string; name: string };
   subject: string;
   htmlBody: string;
   replyTo?: { email: string; name: string };
+  /** Extra MIME headers, e.g. List-Unsubscribe. */
+  headers?: Record<string, string>;
 };
 
 // The zeptomail SDK doesn't consistently reject with an Error instance:
@@ -43,7 +46,7 @@ async function describeSendMailError(err: unknown): Promise<string> {
   return String(err);
 }
 
-export async function sendEmail({ to, subject, htmlBody, replyTo }: SendEmailInput) {
+export async function sendEmail({ to, subject, htmlBody, replyTo, headers }: SendEmailInput) {
   const client = new SendMailClient({
     url: "https://api.zeptomail.com/v1.1/email",
     token: process.env.ZEPTOMAIL_API_KEY!,
@@ -66,14 +69,14 @@ export async function sendEmail({ to, subject, htmlBody, replyTo }: SendEmailInp
       subject,
       htmlbody: htmlBody,
       ...(replyTo ? { reply_to: [{ address: replyTo.email, name: replyTo.name }] } : {}),
+      ...(headers ? { mime_headers: headers } : {}),
     });
   } catch (err) {
     const reason = await describeSendMailError(err);
     console.error("[sendEmail] ZeptoMail send failed:", {
-      to: to.email,
+      to: maskEmail(to.email),
       subject,
-      reason,
-      raw: err,
+      reason: maskEmailsInText(reason),
     });
     throw new Error(reason);
   }

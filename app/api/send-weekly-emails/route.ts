@@ -4,6 +4,8 @@ import { sendEmail } from "@/lib/email";
 import { formatWeekRange, getIsoWeekInZone, getIsoWeekRange } from "@/lib/date";
 import { escapeHtml } from "@/lib/html";
 import { parseLang, type Lang } from "@/lib/lang";
+import { maskEmail, maskEmailsInText } from "@/lib/mask-email";
+import { buildUnsubscribeUrl } from "@/lib/unsubscribe";
 
 const SITE_URL = "https://bloodpressure.vandersteen.be";
 
@@ -12,18 +14,25 @@ type Exercise = {
   titel_en: string;
 };
 
-const copy: Record<Lang, { subject: string; greeting: string; intro: string; cta: string }> = {
+const copy: Record<
+  Lang,
+  { subject: string; greeting: string; intro: string; cta: string; unsubscribeText: string; unsubscribeLink: string }
+> = {
   nl: {
     subject: "Uw nieuwe oefening voor deze week",
     greeting: "Hallo",
     intro: "Uw oefening voor week",
     cta: "Bekijk de oefening",
+    unsubscribeText: "Wilt u deze weekmail niet meer ontvangen?",
+    unsubscribeLink: "Meld u af",
   },
   en: {
     subject: "Your new exercise for this week",
     greeting: "Hello",
     intro: "Your exercise for week",
     cta: "View the exercise",
+    unsubscribeText: "No longer want to receive this weekly email?",
+    unsubscribeLink: "Unsubscribe",
   },
 };
 
@@ -34,6 +43,7 @@ function buildHtmlBody({
   weekRangeLabel,
   lang,
   ctaLink,
+  unsubscribeUrl,
 }: {
   voornaam: string;
   title: string;
@@ -41,6 +51,7 @@ function buildHtmlBody({
   weekRangeLabel: string;
   lang: Lang;
   ctaLink: string;
+  unsubscribeUrl: string;
 }): string {
   const t = copy[lang];
   const safeVoornaam = escapeHtml(voornaam);
@@ -59,10 +70,17 @@ function buildHtmlBody({
           ${t.cta}
         </a>
       </p>
+      <p style="margin-top: 32px; font-size: 13px; color: #64748b;">
+        ${t.unsubscribeText}
+        <a href="${escapeHtml(unsubscribeUrl)}" style="color: #64748b;">${t.unsubscribeLink}</a>.
+      </p>
     </div>
   `;
 }
 
+// Email addresses in responses and logs are always masked (the external
+// scheduler and GitHub Actions keep them). Error texts from Supabase or
+// ZeptoMail can contain an address too, hence maskEmailsInText.
 export async function POST(request: NextRequest) {
   const expectedSecret = process.env.CRON_SECRET;
   const authHeader = request.headers.get("authorization");
@@ -72,7 +90,8 @@ export async function POST(request: NextRequest) {
   }
 
   // Test options: ?only=<email> sends to that one existing user only and
-  // bypasses weekly_send_log (nothing is checked or written there), and
+  // bypasses weekly_send_log (nothing is checked or written there; a user who
+  // unsubscribed is still skipped), and
   // ?lang=en|nl (only together with ?only) forces the language of that email.
   // ?dryrun=1 only reports who would be emailed or skipped: no email is sent
   // and nothing is written to the log.
@@ -91,34 +110,34 @@ export async function POST(request: NextRequest) {
 
   const admin = createAdminClient();
 
-  let usersQuery = admin.from("users").select("email, voornaam, taal_voorkeur");
+  let usersQuery = admin.from("users").select("email, voornaam, taal_voorkeur, mail_actief");
   if (only) usersQuery = usersQuery.eq("email", only);
   const { data: users, error: usersError } = await usersQuery;
 
   if (usersError) {
     console.error("[send-weekly-emails] Failed to fetch users:", {
-      message: usersError.message,
-      details: usersError.details,
-      hint: usersError.hint,
+      message: maskEmailsInText(usersError.message),
+      details: maskEmailsInText(usersError.details ?? ""),
+      hint: maskEmailsInText(usersError.hint ?? ""),
       code: usersError.code,
     });
-    return NextResponse.json({ error: usersError.message }, { status: 500 });
+    return NextResponse.json({ error: maskEmailsInText(usersError.message) }, { status: 500 });
   }
 
   if (only && (users ?? []).length === 0) {
-    return NextResponse.json({ error: `No registered user with email '${only}'` }, { status: 404 });
+    return NextResponse.json({ error: `No registered user with email '${maskEmail(only)}'` }, { status: 404 });
   }
 
   const { data: rpcData, error: rpcError } = await admin.rpc("get_current_exercise");
 
   if (rpcError) {
     console.error("[send-weekly-emails] Failed to fetch current exercise:", {
-      message: rpcError.message,
-      details: rpcError.details,
-      hint: rpcError.hint,
+      message: maskEmailsInText(rpcError.message),
+      details: maskEmailsInText(rpcError.details ?? ""),
+      hint: maskEmailsInText(rpcError.hint ?? ""),
       code: rpcError.code,
     });
-    return NextResponse.json({ error: rpcError.message }, { status: 500 });
+    return NextResponse.json({ error: maskEmailsInText(rpcError.message) }, { status: 500 });
   }
 
   const exercise = (Array.isArray(rpcData) ? rpcData[0] : rpcData) as
@@ -148,18 +167,21 @@ export async function POST(request: NextRequest) {
 
     if (logError) {
       console.error("[send-weekly-emails] Failed to read weekly_send_log:", {
-        message: logError.message,
-        details: logError.details,
-        hint: logError.hint,
+        message: maskEmailsInText(logError.message),
+        details: maskEmailsInText(logError.details ?? ""),
+        hint: maskEmailsInText(logError.hint ?? ""),
         code: logError.code,
       });
-      return NextResponse.json({ error: logError.message }, { status: 500 });
+      return NextResponse.json({ error: maskEmailsInText(logError.message) }, { status: 500 });
     }
     for (const row of logRows ?? []) alreadyLogged.add(row.user_email);
   }
 
-  const toSend = allUsers.filter((u) => !alreadyLogged.has(u.email));
-  const skippedEmails = allUsers.filter((u) => alreadyLogged.has(u.email)).map((u) => u.email);
+  // Users who unsubscribed never get the weekly email, not even with ?only.
+  const unsubscribedUsers = allUsers.filter((u) => u.mail_actief === false);
+  const subscribedUsers = allUsers.filter((u) => u.mail_actief !== false);
+  const toSend = subscribedUsers.filter((u) => !alreadyLogged.has(u.email));
+  const skippedEmails = subscribedUsers.filter((u) => alreadyLogged.has(u.email)).map((u) => u.email);
 
   if (dryRun) {
     return NextResponse.json({
@@ -169,9 +191,11 @@ export async function POST(request: NextRequest) {
       log_bypassed: Boolean(only),
       would_send: toSend.length,
       skipped: skippedEmails.length,
+      unsubscribed: unsubscribedUsers.length,
       total: allUsers.length,
-      recipients: toSend.map((u) => u.email),
-      skipped_recipients: skippedEmails,
+      recipients: toSend.map((u) => maskEmail(u.email)),
+      skipped_recipients: skippedEmails.map(maskEmail),
+      unsubscribed_recipients: unsubscribedUsers.map((u) => maskEmail(u.email)),
     });
   }
 
@@ -185,8 +209,8 @@ export async function POST(request: NextRequest) {
       .eq("iso_week", isoWeek)
       .eq("user_email", email);
     if (error) {
-      console.error(`[send-weekly-emails] Failed to release log entry for ${email}:`, error.message, error);
-      return `; log entry could not be removed (${error.message}), next run will skip this user`;
+      console.error(`[send-weekly-emails] Failed to release log entry for ${maskEmail(email)}:`, maskEmailsInText(error.message), error.code);
+      return `; log entry could not be removed (${maskEmailsInText(error.message)}), next run will skip this user`;
     }
     return null;
   }
@@ -207,8 +231,11 @@ export async function POST(request: NextRequest) {
           skippedEmails.push(user.email);
           continue;
         }
-        console.error(`[send-weekly-emails] Failed to reserve log entry for ${user.email}:`, reserveError.message, reserveError);
-        failures.push({ email: user.email, reason: `Log reservation failed: ${reserveError.message}` });
+        console.error(`[send-weekly-emails] Failed to reserve log entry for ${maskEmail(user.email)}:`, maskEmailsInText(reserveError.message), reserveError.code);
+        failures.push({
+          email: maskEmail(user.email),
+          reason: `Log reservation failed: ${maskEmailsInText(reserveError.message)}`,
+        });
         continue;
       }
     }
@@ -229,11 +256,13 @@ export async function POST(request: NextRequest) {
     });
 
     if (linkError || !linkData?.properties?.hashed_token) {
-      const reason = linkError?.message ?? "Failed to generate magic link";
-      console.error(`[send-weekly-emails] Failed to generate link for ${user.email}:`, reason, linkError);
-      failures.push({ email: user.email, reason: reason + ((await releaseReservation(user.email)) ?? "") });
+      const reason = maskEmailsInText(linkError?.message ?? "Failed to generate magic link");
+      console.error(`[send-weekly-emails] Failed to generate link for ${maskEmail(user.email)}:`, reason);
+      failures.push({ email: maskEmail(user.email), reason: reason + ((await releaseReservation(user.email)) ?? "") });
       continue;
     }
+
+    const unsubscribeUrl = buildUnsubscribeUrl(SITE_URL, user.email, lang);
 
     try {
       await sendEmail({
@@ -250,24 +279,27 @@ export async function POST(request: NextRequest) {
             type: "magiclink",
             lang,
           })}`,
+          unsubscribeUrl,
         }),
+        headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
       });
       sent += 1;
     } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      console.error(`[send-weekly-emails] Failed to send to ${user.email}:`, reason, err);
-      failures.push({ email: user.email, reason: reason + ((await releaseReservation(user.email)) ?? "") });
+      const reason = maskEmailsInText(err instanceof Error ? err.message : String(err));
+      console.error(`[send-weekly-emails] Failed to send to ${maskEmail(user.email)}:`, reason);
+      failures.push({ email: maskEmail(user.email), reason: reason + ((await releaseReservation(user.email)) ?? "") });
     }
   }
 
   const total = allUsers.length;
   const skipped = skippedEmails.length;
+  const unsubscribed = unsubscribedUsers.length;
   console.error(
-    `[send-weekly-emails] Done (${isoYear}-W${isoWeek}): ${sent} sent, ${skipped} skipped, ${failures.length} failed, ${total} total`,
+    `[send-weekly-emails] Done (${isoYear}-W${isoWeek}): ${sent} sent, ${skipped} skipped, ${unsubscribed} unsubscribed, ${failures.length} failed, ${total} total`,
   );
 
   // Any failed email gives a non-2xx status (502) so the external scheduler
-  // reports the run as failed; the body stays the same. Skipped is not a failure.
+  // reports the run as failed; the body stays the same. Skipped and unsubscribed are not failures.
   return NextResponse.json(
     {
       iso_year: isoYear,
@@ -275,6 +307,7 @@ export async function POST(request: NextRequest) {
       log_bypassed: Boolean(only),
       sent,
       skipped,
+      unsubscribed,
       failed: failures.length,
       total,
       failures,

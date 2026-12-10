@@ -7,7 +7,7 @@ import { legalTitles } from "@/lib/legal";
 
 // Pages that follow ?lang= and the browser, even for a signed-in user.
 // All other pages use the language from the user's profile.
-const URL_LANG_PATHS = ["/login", "/register", "/privacy", "/terms"];
+const URL_LANG_PATHS = ["/login", "/register", "/privacy", "/terms", "/afmelden"];
 
 export function FooterLinks({
   profileLang,
