@@ -16,14 +16,18 @@ type FaqRow = {
   answer_en: string;
 };
 
-const copy: Record<Lang, { escalated: string }> = {
+const copy: Record<Lang, { escalated: string; escalatedAnonymous: string }> = {
   nl: {
     escalated:
       "Ik weet het antwoord niet zeker, ik heb je vraag doorgestuurd naar onze beheerder. Je krijgt persoonlijk antwoord per e-mail.",
+    escalatedAnonymous:
+      "Ik weet het antwoord niet zeker, dus ik heb je vraag doorgestuurd naar onze beheerder. Omdat je niet bent ingelogd, kunnen we je niet per e-mail antwoorden. Mail ons op info@staticiso.eu als je een antwoord wilt, of log in en stel je vraag opnieuw.",
   },
   en: {
     escalated:
       "I'm not sure of the answer, so I've forwarded your question to our administrator. You'll get a personal reply by email.",
+    escalatedAnonymous:
+      "I'm not sure of the answer, so I've forwarded your question to our administrator. Because you're not logged in, we can't reply by email. Email us at info@staticiso.eu if you'd like an answer, or log in and ask again.",
   },
 };
 
@@ -48,7 +52,7 @@ ${faqText}`;
 }
 
 export async function POST(request: NextRequest) {
-  let body: { message?: string; lang?: string; userEmail?: string };
+  let body: { message?: string; lang?: string };
   try {
     body = await request.json();
   } catch {
@@ -62,16 +66,14 @@ export async function POST(request: NextRequest) {
 
   const lang: Lang = body.lang === "en" ? "en" : "nl";
 
-  // The client-supplied userEmail is just a UI hint; the actual logged-in
-  // session (if any) is the source of truth for who asked the question.
-  let userEmail = body.userEmail?.trim() || null;
+  // Only a real session counts as logged in. A userEmail in the request body
+  // is ignored: it can be stale (expired session on an open page) or forged,
+  // and would otherwise end up as replyTo and in support_log.
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user?.email) {
-    userEmail = user.email;
-  }
+  const userEmail = user?.email ?? null;
 
   // Publicly readable, so the regular (cookie/publishable-key) client is
   // used rather than the admin client.
@@ -157,7 +159,9 @@ export async function POST(request: NextRequest) {
   }
 
   if (escalated) {
-    return NextResponse.json({ status: "escalated", message: copy[lang].escalated });
+    // Without a known email address the admin has no one to reply to.
+    const escalatedMessage = userEmail ? copy[lang].escalated : copy[lang].escalatedAnonymous;
+    return NextResponse.json({ status: "escalated", message: escalatedMessage });
   }
 
   return NextResponse.json({ status: "answered", answer: answerText });
