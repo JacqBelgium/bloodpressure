@@ -9,6 +9,9 @@ import { legalTitles } from "@/lib/legal";
 // All other pages use the language from the user's profile.
 const URL_LANG_PATHS = ["/login", "/register", "/privacy", "/terms", "/afmelden", "/account-verwijderd"];
 
+const CONTACT_EMAIL = "info@staticiso.eu";
+const contactLabel: Record<Lang, string> = { nl: "Contact", en: "Contact" };
+
 export function FooterLinks({
   profileLang,
   browserLang,
@@ -24,7 +27,8 @@ export function FooterLinks({
   const linkClass = "text-slate-600 underline hover:text-teal-700";
 
   return (
-    // New tab, so that a running audio session is not interrupted.
+    // Privacy and terms open in a new tab, so that a running audio session is
+    // not interrupted. The mailto link opens the mail client and stays put.
     <nav
       lang={lang}
       className="mx-auto flex max-w-2xl flex-wrap justify-center gap-x-6 gap-y-2 text-base"
@@ -45,6 +49,9 @@ export function FooterLinks({
       >
         {t.terms}
       </Link>
+      <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+        {contactLabel[lang]}
+      </a>
     </nav>
   );
 }
