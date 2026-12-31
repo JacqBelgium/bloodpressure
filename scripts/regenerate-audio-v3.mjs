@@ -28,6 +28,11 @@ import {
 // --voice vrouw|man, and --force (only with --only-exercise): regenerate that intro
 // even if its database text is already current; it is uploaded as
 // *_v3_<timestamp>.mp3 because *_v3.mp3 already exists.
+// --only <key>:<variant> (e.g. --only set_aankondiging:1 --voice man): regenerate just
+// that shared fragment, even if its database text is already current, as *_v3.mp3
+// (the upload fails rather than overwrite if that file already exists).
+// --extra-style "<sentence>" (only with --only): appended to the language's style
+// prompt for this run; the default STYLE_PROMPT is not changed.
 
 const MODEL_NAME = "gemini-3.1-flash-tts-preview";
 const VOICE_MAP = { vrouw: "Leda", man: "Charon" };
@@ -45,9 +50,17 @@ const FAILED_DIR = path.join(rootDir, "tmp", "audio-regenerate-v3-failed");
 const resultsFile = (lang) => path.join(rootDir, "tmp", `audio-regenerate-v3-${lang}-results.json`);
 
 function parseArgs(argv) {
-  const options = { lang: null, run: false, budgetUsd: null, onlyExercise: null, retryFailed: false, force: false, voice: null };
+  const options = { lang: null, run: false, budgetUsd: null, onlyExercise: null, retryFailed: false, force: false, voice: null, onlyShared: null, extraStyle: null };
   for (let index = 0; index < argv.length; index += 1) {
-    if (argv[index] === "--lang") {
+    if (argv[index] === "--only") {
+      const match = /^([a-z_]+):(\d+)$/u.exec(argv[index + 1] ?? "");
+      if (!match) throw new Error("--only requires <key>:<variant>, e.g. set_aankondiging:1.");
+      options.onlyShared = { key: match[1], variant: Number(match[2]) };
+      index += 1;
+    } else if (argv[index] === "--extra-style") {
+      options.extraStyle = (argv[index + 1] ?? "").trim();
+      index += 1;
+    } else if (argv[index] === "--lang") {
       options.lang = argv[index + 1];
       index += 1;
     } else if (argv[index] === "--force") {
@@ -74,8 +87,14 @@ function parseArgs(argv) {
   if (options.onlyExercise !== null && !Number.isInteger(options.onlyExercise)) throw new Error("--only-exercise requires an exercise number.");
   if (options.force && options.onlyExercise === null) throw new Error("--force is only allowed together with --only-exercise <nr>.");
   if (options.voice !== null && !VOICE_MAP[options.voice]) throw new Error("--voice must be vrouw or man.");
+  if (options.onlyShared !== null && (options.onlyExercise !== null || options.force)) throw new Error("--only cannot be combined with --only-exercise or --force.");
+  if (options.extraStyle !== null && (options.onlyShared === null || !options.extraStyle)) throw new Error("--extra-style requires a non-empty sentence and --only <key>:<variant>.");
   return options;
 }
+
+// Style prompt for this run: the default per language, plus --extra-style if given.
+let extraStyleSentence = null;
+const stylePrompt = (lang) => extraStyleSentence ? `${STYLE_PROMPT[lang]} ${extraStyleSentence}` : STYLE_PROMPT[lang];
 
 const identity = (row) => row.kind === "intro"
   ? `intro_${row.exercise_nummer}|intro|${row.lang}|${row.voice}`
@@ -84,7 +103,7 @@ const identity = (row) => row.kind === "intro"
 function attemptCostEstimate(text, lang) {
   const seconds = Math.ceil(text.length / CHARS_PER_SECOND);
   return seconds * TTS_COST_PER_AUDIO_SECOND_USD
-    + (text.length + STYLE_PROMPT[lang].length) * TTS_INPUT_COST_PER_CHAR_USD
+    + (text.length + stylePrompt(lang).length) * TTS_INPUT_COST_PER_CHAR_USD
     + seconds / 60 * STT_COST_PER_MINUTE_USD;
 }
 
@@ -120,7 +139,8 @@ async function synthesizeWithRetry(tts, request, id) {
 
 // Targets: database rows (both voices) whose text differs from audio-data.json.
 // The new text comes from audio-data.json; the old text guards the update.
-async function loadTargets(supabase, data, lang, forceExercise = null) {
+// forceShared ({ key, variant }) adds that shared fragment even if its text is current.
+async function loadTargets(supabase, data, lang, forceExercise = null, forceShared = null) {
   const { data: introRows, error: introError } = await supabase.from("audio_intro_fragments")
     .select("exercise_nummer,lang,voice,text,url").eq("lang", lang).order("exercise_nummer").order("voice");
   if (introError) throw new Error(`Could not load audio_intro_fragments: ${introError.message}`);
@@ -140,8 +160,9 @@ async function loadTargets(supabase, data, lang, forceExercise = null) {
     for (const voice of VOICES) {
       const row = sharedRows.find((item) => item.key === fragment.key && item.variant === fragment.variant && item.voice === voice);
       if (!row) throw new Error(`No database row for ${fragment.key} ${fragment.variant} ${lang} ${voice}; stopping.`);
-      if (row.text === fragment.text) continue;
-      if (!ALLOWED_SHARED_KEYS.has(fragment.key)) throw new Error(`Unexpected text change in shared fragment ${fragment.key} ${fragment.variant} ${lang}; stopping.`);
+      const forced = forceShared !== null && fragment.key === forceShared.key && fragment.variant === forceShared.variant;
+      if (row.text === fragment.text && !forced) continue;
+      if (!forced && !ALLOWED_SHARED_KEYS.has(fragment.key)) throw new Error(`Unexpected text change in shared fragment ${fragment.key} ${fragment.variant} ${lang}; stopping.`);
       targets.push({ kind: "shared", key: row.key, variant: row.variant, lang, voice, text: fragment.text, oldText: row.text, oldUrl: row.url });
     }
   }
@@ -159,7 +180,7 @@ function printSummary(targets, lang) {
     console.log(`  ${voice}: intros ${intros.filter((row) => row.voice === voice).length}, shared ${shared.filter((row) => row.voice === voice).length}`);
   }
   console.log(`Fragments: ${targets.length} (intros ${intros.length}, shared ${shared.length}).`);
-  console.log(`Characters: ${chars(targets)} (intros ${chars(intros)}, shared ${chars(shared)}); style prompt ${STYLE_PROMPT[lang].length} characters per call.`);
+  console.log(`Characters: ${chars(targets)} (intros ${chars(intros)}, shared ${chars(shared)}); style prompt ${stylePrompt(lang).length} characters per call.`);
   console.log(`Estimated audio: ${Math.round(chars(targets) / CHARS_PER_SECOND)} s; longest fragment ~${longest.toFixed(0)} s.`);
   console.log(`Cost estimate: one pass $${onePass.toFixed(3)}; upper bound with ${MAX_ATTEMPTS} attempts $${(onePass * MAX_ATTEMPTS).toFixed(3)}.`);
   if (longest > STT_MAX_PART_SECONDS * 2 * 0.7) console.log(`WARNING: longest fragment is close to the ${STT_MAX_PART_SECONDS * 2} s limit for recognition in two parts.`);
@@ -175,14 +196,22 @@ async function main() {
   });
 
   const data = JSON.parse(readFileSync(DATA_FILE, "utf8"));
-  const allTargets = await loadTargets(supabase, data, lang, options.force ? options.onlyExercise : null);
+  const { onlyShared } = options;
+  if (onlyShared && !data.shared_fragments.some((item) => item.lang === lang && item.key === onlyShared.key && item.variant === onlyShared.variant)) {
+    throw new Error(`No shared fragment ${onlyShared.key}:${onlyShared.variant} for ${lang} in audio-data.json; stopping.`);
+  }
+  extraStyleSentence = options.extraStyle;
+  const allTargets = await loadTargets(supabase, data, lang, options.force ? options.onlyExercise : null, onlyShared);
   const results = readResults(lang);
   // --only-exercise: just that intro (both voices unless --voice), no shared fragments.
-  let targets = options.onlyExercise === null
-    ? allTargets
-    : allTargets.filter((row) => row.kind === "intro" && row.exercise_nummer === options.onlyExercise);
+  // --only: just that shared fragment (both voices unless --voice), no intros.
+  let targets = allTargets;
+  if (options.onlyExercise !== null) targets = targets.filter((row) => row.kind === "intro" && row.exercise_nummer === options.onlyExercise);
+  if (onlyShared) targets = targets.filter((row) => row.kind === "shared" && row.key === onlyShared.key && row.variant === onlyShared.variant);
   if (options.voice !== null) targets = targets.filter((row) => row.voice === options.voice);
-  if (options.onlyExercise !== null || options.voice !== null) console.log(`Selection${options.onlyExercise !== null ? ` exercise ${options.onlyExercise}` : ""}${options.voice ? ` voice ${options.voice}` : ""}${options.force ? " (forced)" : ""}: ${targets.length} of ${allTargets.length} targets.`);
+  if (options.onlyExercise !== null || onlyShared || options.voice !== null) console.log(`Selection${options.onlyExercise !== null ? ` exercise ${options.onlyExercise}` : ""}${onlyShared ? ` ${onlyShared.key}:${onlyShared.variant}` : ""}${options.voice ? ` voice ${options.voice}` : ""}${options.force || onlyShared ? " (forced)" : ""}: ${targets.length} of ${allTargets.length} targets.`);
+  if (onlyShared) for (const row of targets) console.log(`  target: ${identity(row)} "${row.text}" (now ${row.oldUrl})`);
+  if (extraStyleSentence) console.log(`Style prompt for this run: "${stylePrompt(lang)}"`);
   // A forced run can overwrite neither *_v3.mp3 nor an earlier forced file.
   const suffix = options.force ? `_v3_${new Date().toISOString().replace(/\D/gu, "").slice(0, 14)}` : "_v3";
   if (!options.retryFailed && !options.force) {
@@ -218,7 +247,7 @@ async function main() {
         ? `${row.exercise_nummer}/audio_intro_${row.lang}_${row.voice}${suffix}`
         : `shared/${row.key}_${row.variant}_${row.lang}_${row.voice}${suffix}`;
       const objectPath = `${baseName}.mp3`;
-      const record = { kind: row.kind, key: isIntro ? `intro_${row.exercise_nummer}` : row.key, variant: isIntro ? "intro" : row.variant, lang: row.lang, voice: row.voice, intendedText: row.text, oldText: row.oldText, oldUrl: row.oldUrl, attempts: [], status: "PENDING", newUrl: null };
+      const record = { kind: row.kind, key: isIntro ? `intro_${row.exercise_nummer}` : row.key, variant: isIntro ? "intro" : row.variant, lang: row.lang, voice: row.voice, intendedText: row.text, oldText: row.oldText, oldUrl: row.oldUrl, attempts: [], status: "PENDING", newUrl: null, stylePrompt: stylePrompt(lang) };
       results.fragments[id] = record;
 
       let passedBytes = null;
@@ -228,14 +257,14 @@ async function main() {
           break;
         }
         const response = await synthesizeWithRetry(tts, {
-          input: { text: row.text, prompt: STYLE_PROMPT[lang] },
+          input: { text: row.text, prompt: stylePrompt(lang) },
           voice: { languageCode: LANG_MAP[lang], name: VOICE_MAP[row.voice], modelName: MODEL_NAME },
           audioConfig: { audioEncoding: "MP3", sampleRateHertz: 24000 },
         }, id);
         const bytes = Buffer.from(response.audioContent);
         const duration = getMp3DurationSeconds(bytes);
         results.costUsd.tts += duration * TTS_COST_PER_AUDIO_SECOND_USD
-          + (row.text.length + STYLE_PROMPT[lang].length) * TTS_INPUT_COST_PER_CHAR_USD;
+          + (row.text.length + stylePrompt(lang).length) * TTS_INPUT_COST_PER_CHAR_USD;
 
         const { transcript, partSeconds } = await transcribeMp3InParts(stt, bytes, lang);
         results.costUsd.stt += partSeconds.reduce((sum, seconds) => sum + Math.ceil(seconds), 0) / 60 * STT_COST_PER_MINUTE_USD;
