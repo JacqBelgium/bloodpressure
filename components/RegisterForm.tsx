@@ -15,7 +15,7 @@ const SESSION_POLL_INTERVAL_MS = 4000;
 const copy: Record<Lang, Record<string, string>> = {
   nl: {
     heading: "Welkom",
-    subheading: "Wekelijkse isometrische oefeningen tegen hoge bloeddruk",
+    subheading: "Wekelijkse audiobegeleiding voor je isometrische workout",
     firstName: "Voornaam",
     firstNamePlaceholder: "Bijv. Marie",
     email: "E-mailadres",
@@ -44,7 +44,7 @@ const copy: Record<Lang, Record<string, string>> = {
   },
   en: {
     heading: "Welcome",
-    subheading: "Weekly isometric exercises against high blood pressure",
+    subheading: "Weekly audio guidance for your isometric workout",
     firstName: "First name",
     firstNamePlaceholder: "E.g. Mary",
     email: "Email address",

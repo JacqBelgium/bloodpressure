@@ -38,11 +38,11 @@ type Exercise = {
 const copy: Record<Lang, Record<string, string>> = {
   nl: {
     payoff:
-      "Bloeddrukverlaging ondersteund door statische, isometrische oefeningen.",
+      "Werk aan je fitheid en een gezonde levensstijl met begeleide isometrische oefeningen.",
     intro:
-      "Heeft u een verhoogde bloeddruk en zoekt u een veilige, effectieve manier om deze te verlagen of te stabiliseren? Zonder zware cardiotraining of ingewikkelde schema's? Ontdek de stille kracht van StaticIso. Recent medisch onderzoek toont aan dat het statisch aanspannen van uw spieren – zoals bij een eenvoudige muurzit of handknijpoefening – uw bloedvaten helpt te ontspannen en te verwijden. Met slechts enkele minuten per dag traint u uw bloeddruk effectief omlaag. De meest efficiënte methode voor uw cardiovasculaire gezondheid. Gewoon vanuit huis.",
+      "Wil je op een toegankelijke manier werken aan je fitheid en vitaliteit, zonder zware cardiotraining of ingewikkelde schema's? Met StaticIso doe je begeleide isometrische oefeningen: je spant bepaalde spieren statisch aan, bijvoorbeeld bij een muurzit of een handknijpoefening. Een paar minuten per keer brengt meer beweging in je dag. Gewoon vanuit huis, op je eigen tempo, met gesproken begeleiding en een timer.",
     disclaimer:
-      "Deze oefeningen zijn een aanvulling op — niet een vervanging van — voorgeschreven medicatie. Volg altijd de adviezen van je behandelende arts of specialist.",
+      "Deze oefeningen zijn algemene fitnessoefeningen en vervangen geen medisch advies of behandeling. Volg altijd de adviezen van je arts of specialist.",
     exerciseIntro: "Uw oefening voor week",
     adminExerciseLabel: "oefening",
     welcome: "Hallo",
@@ -72,11 +72,11 @@ const copy: Record<Lang, Record<string, string>> = {
   },
   en: {
     payoff:
-      "Blood pressure reduction supported by static isometric exercises.",
+      "Work on your fitness and a healthy lifestyle with guided isometric exercises.",
     intro:
-      "Do you have high blood pressure and are you looking for a safe, effective way to lower or stabilize it? Without intense cardio training or complicated schedules? Discover the quiet power of StaticIso. Recent medical research shows that statically contracting your muscles — such as during a simple wall sit or handgrip exercise — helps relax and widen your blood vessels. In just a few minutes a day, you can effectively train your blood pressure down. The most efficient method for your cardiovascular health. Right from home.",
+      "Looking for an accessible way to work on your fitness and vitality, without intense cardio or complicated routines? With StaticIso you do guided isometric exercises: you hold certain muscles under static tension, for example in a wall sit or a handgrip exercise. A few minutes per session adds more movement to your day. Right from home, at your own pace, with spoken guidance and a timer.",
     disclaimer:
-      "These exercises are a complement to — not a replacement for — prescribed medication. Always follow the advice of your treating doctor or specialist.",
+      "These exercises are general fitness exercises and do not replace medical advice or treatment. Always follow the advice of your doctor or specialist.",
     exerciseIntro: "Your exercise for week",
     adminExerciseLabel: "exercise",
     welcome: "Hello",
@@ -140,8 +140,8 @@ export async function generateMetadata({
   return {
     title:
       lang === "nl"
-        ? "StaticIso — Isometrische oefeningen voor bloeddruk"
-        : "StaticIso — Isometric exercises for blood pressure",
+        ? "StaticIso — Isometrische training voor cardiovasculaire fitheid"
+        : "StaticIso — Isometric training for cardiovascular fitness",
   };
 }
 
@@ -217,30 +217,27 @@ export default async function Home({
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
             {pageLang === "nl" ? (
               <>
-                <span className="font-bold">Wetenschappelijk onderzoek bevestigt dit effect:</span>{" "}
-                een meta-analyse van 40 klinische studies toont een gemiddelde bloeddrukdaling van
-                6,6 mmHg aan, en een grootschalige analyse van 270 onderzoeken wijst isometrische
-                training aan als de meest effectieve vorm van beweging voor bloeddrukverlaging.
+                Isometrische training wordt in de wetenschappelijke literatuur onderzocht.
+                StaticIso geeft algemene oefeningen voor fitheid en vormt geen medisch advies of
+                behandeling.
               </>
             ) : (
               <>
-                <span className="font-bold">Scientific research confirms this effect:</span> a
-                meta-analysis of 40 clinical trials shows an average blood pressure reduction of
-                6.6 mmHg, and a large-scale analysis of 270 trials identifies isometric training
-                as the most effective form of exercise for lowering blood pressure.
+                Isometric training is studied in the scientific literature. StaticIso offers
+                general fitness exercises and does not constitute medical advice or treatment.
               </>
             )}
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <StudyBadge href={META_ANALYSIS_URL}>
               {pageLang === "nl"
-                ? "Meta-analyse: 40 studies, 6,6 mmHg"
-                : "Meta-analysis: 40 trials, 6.6 mmHg"}
+                ? "Achtergrond: studie 1"
+                : "Background: study 1"}
             </StudyBadge>
             <StudyBadge href={EXERCISE_COMPARISON_URL}>
               {pageLang === "nl"
-                ? "Vergelijkende studie: 270 onderzoeken"
-                : "Comparison study: 270 trials"}
+                ? "Achtergrond: studie 2"
+                : "Background: study 2"}
             </StudyBadge>
           </div>
           <div className="mt-8 flex justify-center">

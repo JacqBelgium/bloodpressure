@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "StaticIso",
   description:
-    "Wekelijkse isometrische oefeningen tegen hoge bloeddruk — een aanvulling op je behandeling.",
+    "Wekelijkse begeleide isometrische oefeningen voor cardiovasculaire fitheid en vitaliteit.",
 };
 
 export const viewport: Viewport = {
