@@ -63,7 +63,7 @@ const copy: Record<Lang, Record<string, string>> = {
     photoPlaceholder: "Foto volgt binnenkort.",
     videoPlaceholder: "Video volgt binnenkort.",
     audioPlaceholder: "Audio volgt binnenkort.",
-    source: "Bron",
+    source: "Copyright afbeeldingen",
     noExercise: "Er is op dit moment geen oefening beschikbaar.",
     exerciseLoadError:
       "Er ging iets mis bij het laden van de oefening, probeer het later opnieuw.",
@@ -97,7 +97,7 @@ const copy: Record<Lang, Record<string, string>> = {
     photoPlaceholder: "Photo coming soon.",
     videoPlaceholder: "Video coming soon.",
     audioPlaceholder: "Audio coming soon.",
-    source: "Source",
+    source: "Image copyright",
     noExercise: "No exercise is available right now.",
     exerciseLoadError:
       "Something went wrong loading the exercise, please try again later.",
