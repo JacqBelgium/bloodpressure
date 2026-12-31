@@ -68,7 +68,7 @@ const copy: Record<Lang, Record<string, string>> = {
     exerciseLoadError:
       "Er ging iets mis bij het laden van de oefening, probeer het later opnieuw.",
     medicalDisclaimer:
-      "Voer deze isometrische oefening uit op eigen risico, blijf rustig doorademen en raadpleeg bij klachten of hoge bloeddruk eerst een arts. Lees onze volledige",
+      "Voer deze isometrische oefening uit op eigen risico, blijf tijdens de oefening rustig doorademen, stop bij klachten tijdens de oefening en raadpleeg je arts. Lees onze volledige",
   },
   en: {
     payoff:
@@ -102,7 +102,7 @@ const copy: Record<Lang, Record<string, string>> = {
     exerciseLoadError:
       "Something went wrong loading the exercise, please try again later.",
     medicalDisclaimer:
-      "Perform this isometric exercise at your own risk, keep breathing calmly, and consult a doctor first if you have any complaints or high blood pressure. Read our full",
+      "Perform this isometric exercise at your own risk, keep breathing calmly during the exercise, stop if you experience discomfort during the exercise, and consult your doctor. Read our full",
   },
 };
 
