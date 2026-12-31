@@ -33,7 +33,7 @@ const MODEL_NAME = "gemini-3.1-flash-tts-preview";
 const VOICE_MAP = { vrouw: "Leda", man: "Charon" };
 const VOICES = ["vrouw", "man"];
 const MAX_ATTEMPTS = 3;
-const ALLOWED_SHARED_KEYS = new Set(["start_eindpositie"]);
+const ALLOWED_SHARED_KEYS = new Set(["start_eindpositie", "openingszin"]);
 // Gemini 3.1 Flash TTS preview: $20 / 1M audio output tokens at 25 tokens per second of audio.
 const TTS_COST_PER_AUDIO_SECOND_USD = 20 / 1_000_000 * 25;
 const TTS_INPUT_COST_PER_CHAR_USD = 1 / 1_000_000 / 4; // $1 / 1M input tokens, ~4 chars per token

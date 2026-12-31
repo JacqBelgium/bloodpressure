@@ -112,8 +112,8 @@ const languageMarkers = {
 };
 
 const languageVocabulary = {
-  nl: new Set("de het een je en om nu voor vandaag tijd om bloeddruk een handje te helpen dat was laatste set heel goed gedaan tot volgende keer klaar fijn er bent laten we beginnen oefeningen oefening vier keer bekijk eerst fotos beginpositie ga op rug liggen houd vast rustig ademhalen volgende".split(" ")),
-  en: new Set("the you your and is to now for today time give blood pressure a helping hand that was last set very well done see next time ready exercise good see lets get started".split(" ")),
+  nl: new Set("de het een je en om nu voor vandaag tijd om lichaam een handje te helpen dat was laatste set heel goed gedaan tot volgende keer klaar fijn er bent laten we beginnen oefeningen oefening vier keer bekijk eerst fotos beginpositie ga op rug liggen houd vast rustig ademhalen volgende".split(" ")),
+  en: new Set("the you your and is to now for today time give body a helping hand that was last set very well done see next time ready exercise good see lets get started".split(" ")),
 };
 
 function hasWrongLanguageMarkers(transcript, expectedLang, expectedText = "", agreement = 1) {

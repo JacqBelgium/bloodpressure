@@ -28,7 +28,7 @@ De groet bestaat uit twee delen: eerst de begroeting met naam (live, per sessie)
 |---|---|
 | Klaar voor je oefening? | Ready for your exercise? |
 | Fijn dat je er bent. Laten we beginnen. | Good to see you. Let's get started. |
-| Tijd om je bloeddruk een handje te helpen. | Time to give your blood pressure a helping hand. |
+| Tijd om je lichaam een handje te helpen. | Time to give your body a helping hand. |
 
 ### Veiligheid (na het intro, één keer per sessie)
 - NL: Voel je tijdens de oefening pijn? Stop dan en raadpleeg je arts.
