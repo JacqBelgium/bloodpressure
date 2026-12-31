@@ -1,6 +1,6 @@
 # Privacy Policy – StaticIso
 
-*Last updated: December 10, 2026*
+*Last updated: December 31, 2026*
 
 **StaticIso** (a trade name of **AIfitness B.V.**) respects the privacy of all visitors to **www.staticiso.eu** and users of our application, and ensures that your personal data is treated confidentially in accordance with the General Data Protection Regulation (GDPR).
 
@@ -23,8 +23,8 @@ When you register for and use StaticIso, we process the following data:
 
 We process this data based on the **performance of a contract** (providing the StaticIso service at your request) and our **legitimate interest** (securing and improving our website and application, and being able to demonstrate your agreement).
 
-## 3. Health Data
-StaticIso is intended for people who want to do isometric exercises to support a healthy blood pressure. We do not ask for or store health data, such as blood pressure readings, diagnoses, or medication. Please do not enter medical information in the AI help desk either. By registering and ticking the agreement box, you explicitly consent to the processing of your data for this health-related use of StaticIso. You can withdraw this consent at any time by having your account deleted.
+## 3. No health data
+StaticIso offers general, guided isometric exercises for fitness and vitality. We do not ask for health data, such as blood pressure readings, diagnoses or medication, and we do not store it. Please do not enter personal medical information in the AI help desk either. If you do include medical information in a question, it will be deleted automatically together with the question after 90 days at the latest. If a question is forwarded to us, we delete it after we have dealt with it.
 
 ## 4. Who We Share Personal Data With
 We never sell your data to third parties. We only share data with carefully selected external service providers (data processors) necessary to operate StaticIso. Data Processing Agreements (DPAs) are in place with these providers, or their standard data processing terms apply:

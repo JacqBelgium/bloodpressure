@@ -1,6 +1,6 @@
 # Privacyverklaring – StaticIso
 
-*Laatst bijgewerkt: 10 december 2026*
+*Laatst bijgewerkt: 31 december 2026*
 
 **StaticIso** (handelsnaam van **AIfitness B.V.**) respecteert de privacy van alle bezoekers van **www.staticiso.eu** en gebruikers van onze applicatie, en draagt er zorg voor dat jouw persoonsgegevens vertrouwelijk worden behandeld conform de Algemene Verordening Gegevensbescherming (AVG).
 
@@ -23,8 +23,8 @@ Wanneer je je registreert en gebruikmaakt van StaticIso, verwerken wij de volgen
 
 Wij verwerken deze gegevens op basis van de **uitvoering van de overeenkomst** (het aanbieden van de StaticIso-dienst op jouw verzoek) en ons **gerechtvaardigd belang** (het beveiligen en optimaliseren van onze website en applicatie, en het kunnen aantonen van je akkoord).
 
-## 3. Gezondheidsgegevens
-StaticIso is bedoeld voor mensen die isometrische oefeningen willen doen voor een gezonde bloeddruk. Wij vragen niet naar gezondheidsgegevens, zoals bloeddrukmetingen, diagnoses of medicatie, en bewaren die niet. Vul daarom ook in de AI-helpdesk geen medische gegevens in. Door je te registreren en het akkoord aan te vinken, stem je uitdrukkelijk in met het verwerken van je gegevens voor dit gezondheidsgerelateerde gebruik van StaticIso. Je kunt die instemming op elk moment intrekken door je account te laten verwijderen.
+## 3. Geen gezondheidsgegevens
+StaticIso biedt algemene, begeleide isometrische oefeningen aan voor fitheid en vitaliteit. Wij vragen niet naar gezondheidsgegevens, zoals bloeddrukmetingen, diagnoses of medicatie, en bewaren die niet. Vul daarom ook in de AI-helpdesk geen persoonlijke medische gegevens in. Zet je er toch medische informatie in een vraag, dan wordt die samen met de vraag uiterlijk na 90 dagen automatisch verwijderd. Wordt een vraag aan ons doorgestuurd, dan verwijderen wij die na afhandeling.
 
 ## 4. Met wie delen wij persoonsgegevens?
 Wij verkopen jouw gegevens nooit aan derden. Wij delen gegevens enkel met zorgvuldig geselecteerde externe dienstverleners (verwerkers) die nodig zijn om StaticIso te laten draaien. Met deze partijen zijn verwerkersovereenkomsten (DPA's) gesloten of gelden hun standaard verwerkersvoorwaarden:

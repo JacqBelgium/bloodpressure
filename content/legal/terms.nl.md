@@ -1,6 +1,6 @@
 # Algemene Voorwaarden – StaticIso
 
-*Laatst bijgewerkt: 10 december 2026*
+*Laatst bijgewerkt: 31 december 2026*
 
 ## 1. Wie zijn wij?
 Deze algemene voorwaarden zijn van toepassing op het gebruik van de website [www.staticiso.eu](https://www.staticiso.eu) en de webapplicatie **StaticIso** (hierna: **"StaticIso"** of **"wij"**). StaticIso is een handelsnaam van:
@@ -16,7 +16,7 @@ Deze algemene voorwaarden zijn van toepassing op het gebruik van de website [www
 Door een account aan te maken of gebruik te maken van StaticIso, verklaar je akkoord te gaan met deze algemene voorwaarden. StaticIso is uitsluitend bestemd voor particuliere gebruikers (consumenten) voor persoonlijk gebruik.
 
 ## 3. Medische disclaimer & eigen verantwoordelijkheid
-* StaticIso biedt begeleiding en informatie rondom statische, isometrische oefeningen ter ondersteuning van een gezonde bloeddruk. Deze inhoud is uitsluitend bedoeld voor algemene informatieve en educatieve doeleinden en vormt **geen medisch advies, diagnose of behandeling**.
+* StaticIso biedt algemene audiobegeleiding en informatie rondom statische, isometrische oefeningen voor fitheid en vitaliteit. StaticIso is **geen medisch hulpmiddel**, verwerkt geen medische gegevens en stelt geen individuele behandel- of revalidatieschema's op. De inhoud is uitsluitend bedoeld voor algemene informatieve en educatieve fitnessdoeleinden en vormt **geen medisch advies, diagnose of behandeling**.
 * Raadpleeg altijd eerst een arts of medisch specialist voordat je start met isometrische oefeningen, in het bijzonder indien je bekend bent met een (sterk) verhoogde bloeddruk, hart- en vaatziekten, andere medische aandoeningen of medicatie gebruikt.
 * Het uitvoeren van de oefeningen geschiedt volledig op eigen risico. Stop onmiddellijk met een oefening indien je pijn, duizeligheid, kortademigheid of ander ongemak ervaart.
 * De helpdesk van StaticIso wordt ondersteund door kunstmatige intelligentie (AI). De antwoorden worden automatisch gegenereerd, kunnen onjuist of onvolledig zijn en vormen **geen medisch advies**. Vul in de helpdesk geen medische gegevens in.

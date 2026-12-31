@@ -1,6 +1,6 @@
 # Terms of Service – StaticIso
 
-*Last updated: December 10, 2026*
+*Last updated: December 31, 2026*
 
 ## 1. Who are we?
 These Terms of Service apply to the use of the website [www.staticiso.eu](https://www.staticiso.eu) and the **StaticIso** web application (hereinafter: **"StaticIso"** or **"we"**). StaticIso is a trade name of:
@@ -16,7 +16,7 @@ These Terms of Service apply to the use of the website [www.staticiso.eu](https:
 By creating an account or using StaticIso, you agree to these Terms of Service. StaticIso is intended exclusively for individual users (consumers) for personal use.
 
 ## 3. Medical Disclaimer & Personal Responsibility
-* StaticIso provides guidance and information regarding static, isometric exercises to support healthy blood pressure. This content is provided solely for general informational and educational purposes and does **not constitute medical advice, diagnosis, or treatment**.
+* StaticIso provides general audio guidance and information regarding static, isometric exercises for fitness and vitality. StaticIso is **not a medical device**, does not process medical data, and does not create individual treatment or rehabilitation plans. The content is intended solely for general informational and educational fitness purposes and does **not constitute medical advice, diagnosis or treatment**.
 * Always consult a physician or qualified healthcare professional before starting isometric exercises, particularly if you have (severely) elevated blood pressure, cardiovascular disease, other medical conditions, or are taking medication.
 * Performing the exercises is entirely at your own risk. Stop exercising immediately if you experience pain, dizziness, shortness of breath, or any other discomfort.
 * The StaticIso help desk is supported by artificial intelligence (AI). Its answers are generated automatically, may be incorrect or incomplete, and do **not constitute medical advice**. Do not enter medical information in the help desk.
