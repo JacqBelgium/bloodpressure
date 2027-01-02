@@ -16,7 +16,7 @@ jobs:
           set -euo pipefail
 
           response_file="response.json"
-          http_status=$(curl -sS -w "%{http_code}" -o "$response_file" -X POST "https://bloodpressure.vandersteen.be/api/send-weekly-emails" -H "Authorization: Bearer $CRON_SECRET")
+          http_status=$(curl -sS -w "%{http_code}" -o "$response_file" -X POST "https://staticiso.eu/api/send-weekly-emails" -H "Authorization: Bearer $CRON_SECRET")
 
           echo "HTTP status: $http_status"
           echo "Response body:"

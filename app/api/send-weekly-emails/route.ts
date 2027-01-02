@@ -7,7 +7,7 @@ import { parseLang, type Lang } from "@/lib/lang";
 import { maskEmail, maskEmailsInText } from "@/lib/mask-email";
 import { buildUnsubscribeUrl } from "@/lib/unsubscribe";
 
-const SITE_URL = "https://bloodpressure.vandersteen.be";
+const SITE_URL = "https://staticiso.eu";
 
 type Exercise = {
   titel_nl: string;
